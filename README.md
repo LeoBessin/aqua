@@ -201,9 +201,9 @@ came out of bugs. A few of them:
 
 Built on [Quickshell](https://quickshell.org) and [niri](https://github.com/YaLTeR/niri),
 themed by [matugen](https://github.com/InioX/matugen). The Kvantum templates in
-`matugen/templates/` are adapted from elkrien's Catppuccin Kvantum theme and a Rosé Pine
-variant, with the colours replaced by matugen roles; those files keep their authors'
-licences.
+`matugen/templates/` are adapted from the [Rosé Pine Kvantum theme](https://github.com/rose-pine/kvantum),
+itself based on [Catppuccin's](https://github.com/catppuccin/Kvantum), with the colours replaced
+by matugen roles. Both are MIT; their notices are in [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).
 
 macOS-style in look only. Not affiliated with or endorsed by Apple.
 
