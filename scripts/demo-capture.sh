@@ -49,6 +49,15 @@ fi
 output=$(niri msg -j focused-output | jq -r .name)
 mkdir -p "$out"
 
+# Capture on an empty workspace, never on the one this script was started from:
+# that one holds the terminal running it. niri keeps an empty workspace at the
+# end of every output, so take the last one and come back on exit.
+origin=$(niri msg -j workspaces | jq -r --arg o "$output" \
+    '.[] | select(.output == $o and .is_active) | .idx')
+blank=$(niri msg -j workspaces | jq -r --arg o "$output" \
+    '[.[] | select(.output == $o and .active_window_id == null)] | max_by(.idx) | .idx // empty')
+[ -n "$blank" ] || { echo "no empty workspace on $output" >&2; exit 1; }
+
 ipc() { qs -c aqua ipc call "$@" >/dev/null 2>&1 || true; }
 closeall() { ipc shell closeAll; ipc island collapse; sleep 0.6; }
 
@@ -57,8 +66,17 @@ restore() {
     qs kill -p "$here/lock-preview.qml" >/dev/null 2>&1 || true
     qs kill -c aqua >/dev/null 2>&1 || true
     qs -c aqua -d >/dev/null 2>&1 || true
+    niri msg action focus-workspace "$origin" >/dev/null 2>&1 || true
 }
 trap restore EXIT
+
+echo "switching $output to empty workspace $blank"
+niri msg action focus-workspace "$blank"
+sleep 0.5
+# A window can be spawned onto it in the meantime; refuse rather than record it.
+if [ "$(niri msg -j focused-window)" != "null" ]; then
+    echo "workspace $blank is not empty, aborting" >&2; exit 1
+fi
 
 echo "starting aqua in demo mode on $output"
 qs kill -c aqua >/dev/null 2>&1 || true
