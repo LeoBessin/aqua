@@ -1,0 +1,82 @@
+// niri companion config for the aqua shell.
+//
+// Install by including it from ~/.config/niri/config.kdl, FIRST (later binds
+// in your own files win over these), and the generated colours AFTER
+// layout.kdl / misc.kdl:
+//
+//     include "~/.config/quickshell/aqua/contrib/niri/aqua.kdl"
+//     …
+//     include "./aqua-colors.kdl"
+//
+// Requires niri 26.04+ (layer background effects, ext-workspace, event stream).
+
+spawn-sh-at-startup "qs -c aqua"
+
+binds {
+    Alt+Space hotkey-overlay-title="Spotlight" { spawn-sh "qs -c aqua ipc call launcher open app"; }
+    Mod+Space hotkey-overlay-title="Spotlight" { spawn-sh "qs -c aqua ipc call launcher open app"; }
+    Mod+Tab hotkey-overlay-title="Overview" { toggle-overview; }
+    Mod+Shift+E hotkey-overlay-title="File finder" { spawn-sh "qs -c aqua ipc call launcher open files"; }
+    Mod+Comma hotkey-overlay-title="Emoji picker" { spawn-sh "qs -c aqua ipc call launcher open emoji"; }
+    Mod+Period hotkey-overlay-title="Icon picker" { spawn-sh "qs -c aqua ipc call launcher open icon"; }
+    Mod+V hotkey-overlay-title="Clipboard" { spawn-sh "qs -c aqua ipc call launcher open clip"; }
+    Mod+Shift+V hotkey-overlay-title="Clipboard" { spawn-sh "qs -c aqua ipc call launcher open clip"; }
+    Mod+N hotkey-overlay-title="Notification Center" { spawn-sh "qs -c aqua ipc call notifications toggle ''"; }
+    Mod+Shift+C hotkey-overlay-title="Control Center" { spawn-sh "qs -c aqua ipc call control toggle ''"; }
+    Mod+Shift+T hotkey-overlay-title="Authenticator" { spawn-sh "qs -c aqua ipc call totp toggle ''"; }
+    Mod+Shift+A hotkey-overlay-title="Lumen" { spawn-sh "qs -c aqua ipc call ai toggle ''"; }
+    Mod+I hotkey-overlay-title="System Settings" { spawn-sh "qs -c aqua ipc call settings open ''"; }
+    Mod+Shift+W hotkey-overlay-title="Choose wallpaper" { spawn-sh "qs -c aqua ipc call wallpaper picker"; }
+    // Carried over from the old bar's niri config (not restated in binds.kdl).
+    Alt+Print { screenshot-window; }
+    Alt+Control_R hotkey-overlay-title="Restart shell" { spawn-sh "qs kill -c aqua; qs -c aqua -d"; }
+}
+
+// ── Layer rules ─────────────────────────────────────────────────────────────
+// The menu bar is deliberately NOT blurred (plain translucent glass), so it has
+// no rule here. Every other aqua surface is fullscreen-transparent with a card
+// inside and asks for blur client side (BackgroundEffect.blurRegion) — `blur
+// true` here would blur the entire screen. `xray false` everywhere: with xray
+// niri blurs the wallpaper instead of the windows actually behind the glass.
+
+layer-rule {
+    match namespace="^aqua-(popover|island|dock|spotlight|panel|banners|osd|wallpicker)$"
+    background-effect {
+        xray false
+        noise 0.02
+    }
+}
+
+layer-rule {
+    // The authenticator shows one-time codes — keep it out of screencasts.
+    match namespace="^aqua-totp$"
+    block-out-from "screencast"
+    background-effect {
+        xray false
+        noise 0.02
+    }
+}
+
+// System Settings and Lumen are regular Quickshell windows (app-id org.quickshell).
+window-rule {
+    match app-id="^org\\.quickshell$" title="^Lumen$"
+    open-floating true
+    default-column-width { fixed 1000; }
+    default-window-height { fixed 700; }
+}
+
+window-rule {
+    match app-id="^org\\.quickshell$" title="^System Settings$"
+    open-floating true
+    default-column-width { fixed 980; }
+    default-window-height { fixed 660; }
+}
+
+// Nautilus is the file explorer: blur behind it so the translucent sidebar from
+// matugen/templates/gtk.css reads like Finder's.
+window-rule {
+    match app-id="^org\\.gnome\\.Nautilus$"
+    background-effect {
+        blur true
+    }
+}

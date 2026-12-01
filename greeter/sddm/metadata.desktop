@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Aqua
+Description=macOS-style login screen matching the aqua Quickshell environment
+Author=Léo Bessin
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=aqua
+Theme-API=2.0
+QtVersion=6

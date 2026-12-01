@@ -1,0 +1,23 @@
+# Per-machine options. The Settings app writes this file; on a first run the
+# shell creates it from the defaults in config/Settings.qml.
+/settings.json
+
+# Apple's SF Pro is not redistributable. The greeter loads it from here if you
+# copy it in yourself (see README, "Login screen").
+/greeter/sddm/fonts/
+
+# Development leftovers: a comparison render, and third-party logos nothing uses.
+/greeter/preview-avatars.png
+/assets/claudecode-color.svg
+/assets/githubcopilot.svg
+/assets/githubcopilot-color.svg
+
+# Demo captures: the video is uploaded to GitHub, not committed.
+/assets/demo/*.mp4
+/assets/demo/.poster-frame.png
+
+# Debug output and editor noise
+*.log
+out.txt
+.qmlls.ini
+*.swp
