@@ -10,15 +10,7 @@ I work in every day, on Arch Linux.
 
 ## Demo
 
-<!--
-  TODO(video): GitHub only plays videos uploaded as attachments, not files in the repo.
-  1. Run `scripts/demo-capture.sh video`, which writes assets/demo/aqua-demo.mp4.
-  2. Drag that file into any GitHub issue or PR comment box and copy the
-     https://github.com/user-attachments/assets/... link it produces.
-  3. Replace TODO-VIDEO-URL below with it. (A bare user-attachments link on a line of
-     its own also renders as an inline player, if you prefer that to the poster.)
--->
-[![Demo video: a walk through aqua in demo mode](assets/demo/video-poster.png)](TODO-VIDEO-URL)
+https://github.com/user-attachments/assets/b679d763-e5d2-4ac9-b0da-ba1e2e40fd46
 
 Every capture here runs in [demo mode](#demo-mode): the notifications, songs, networks,
 devices and accounts on screen are invented.
