@@ -9,7 +9,7 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    readonly property var players: Mpris.players.values
+    readonly property var players: Demo.enabled ? [Demo.player] : Mpris.players.values
     property var _lastActive: null
     readonly property var player: {
         var playing = players.find(p => p.isPlaying)

@@ -21,29 +21,34 @@ Item {
     // ── Public API ────────────────────────────────────────────────────────
 
     function refreshStatus() {
+        if (Demo.enabled) return
         statusProc.running = false
         statusProc.running = true
     }
 
     function refreshModels() {
+        if (Demo.enabled) return
         modelsProc._buf = ""
         modelsProc.running = false
         modelsProc.running = true
     }
 
     function startServer() {
+        if (Demo.enabled) { serverRunning = true; return }
         root.starting = true
         startProc.running = false
         startProc.running = true
     }
 
     function stopServer() {
+        if (Demo.enabled) { serverRunning = false; return }
         root.stopping = true
         stopProc.running = false
         stopProc.running = true
     }
 
     function loadModel(name) {
+        if (Demo.enabled) { loadedModel = name; return }
         root.loadingModel = true
         loadProc.command = ["lemonade", "load", name]
         loadProc.running = false
@@ -53,6 +58,16 @@ Item {
     function isVisionModel(name) {
         var n = (name || "").toLowerCase()
         return /vision|llava|gemma3|minicpm.v|qwen.*vl|pixtral|phi.3.vision/.test(n)
+    }
+
+    // Demo mode: a running server with Demo's placeholder models; no lemonade,
+    // no curl, no sudo.
+    Component.onCompleted: {
+        if (!Demo.enabled) return
+        for (var i = 0; i < Demo.lumen.models.length; i++) models.append({ name: Demo.lumen.models[i] })
+        loadedModel   = Demo.lumen.model
+        serverRunning = true
+        statusChecked = true
     }
 
     // ── Model load ────────────────────────────────────────────────────────

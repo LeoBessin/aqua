@@ -120,7 +120,7 @@ Singleton {
     function _norm(w) {
         var ts = w.focus_timestamp
         return {
-            id: w.id, title: w.title || "", app_id: w.app_id || "", pid: w.pid || 0,
+            id: w.id, title: Demo.enabled ? Demo.windowTitle(w.app_id || "") : (w.title || ""), app_id: w.app_id || "", pid: w.pid || 0,
             workspace_id: w.workspace_id, is_focused: !!w.is_focused, is_floating: !!w.is_floating,
             is_urgent: !!w.is_urgent, focus_ts: ts ? ts.secs * 1e3 + ts.nanos / 1e6 : 0
         }

@@ -42,6 +42,14 @@ Item {
 
     // ── Unlock (called by VaultPopover once face/sudo auth succeeds) ──────
     function unlockVault() {
+        // Demo mode: the invented accounts from Demo, never the real vault.
+        if (Demo.enabled) {
+            entries.clear()
+            for (var i = 0; i < Demo.totp.length; i++) entries.append(Demo.totp[i])
+            unlocked = true
+            refreshCodes()
+            return
+        }
         decryptProc.running = false
         decryptProc.command = ["sh", "-c",
             "key=$(" + _keyScript + "); pf=$(mktemp); chmod 600 \"$pf\"; printf '%s' \"$key\" > \"$pf\"; " +
@@ -84,6 +92,7 @@ Item {
     }
 
     function persist() {
+        if (Demo.enabled) return        // never write demo entries over the real vault
         var arr = []
         for (var i = 0; i < entries.count; i++) arr.push(entries.get(i))
         var json = JSON.stringify(arr)

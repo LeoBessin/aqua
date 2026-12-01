@@ -28,6 +28,12 @@ Item {
     // Offline, the check waits for the network instead of hanging on it.
     function runCheck(manual) {
         if (manual === undefined) manual = true
+        if (Demo.enabled) {
+            if (manual) { _manual = true; minDisplayTimer.restart() }
+            pacmanCount = Demo.updates.pacman; aurCount = Demo.updates.aur; flatpakCount = Demo.updates.flatpak
+            totalCount = pacmanCount + aurCount + flatpakCount
+            return
+        }
         if (!NetworkService.connected) { _pendingOnline = true; return }
         if (manual) { _manual = true; minDisplayTimer.restart() }
         // Re-assigning running would kill a check already in flight
@@ -77,7 +83,7 @@ Item {
     // Same flow as the old bar's click: a terminal running yay then flatpak,
     // re-checking once the window closes.
     function runUpdate() {
-        if (updater.running) return
+        if (updater.running || Demo.enabled) return
         updater.running = true
     }
     Process {

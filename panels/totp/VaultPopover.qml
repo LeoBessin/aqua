@@ -62,6 +62,8 @@ PanelWindow {
     property bool authenticating: false
     property string authError: ""
     function beginAuth() {
+        // Demo mode: no sudo/howdy prompt; the demo vault opens directly.
+        if (Demo.enabled) { authError = ""; authenticating = false; TotpVaultState.unlockVault(); focusTimer.restart(); return }
         authError = ""
         authenticating = true
         auth.running = false

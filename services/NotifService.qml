@@ -27,6 +27,9 @@ Singleton {
         bodyHyperlinksSupported:  true
 
         onNotification: (notif) => {
+            // Demo mode shows Demo's notifications only: real ones are dropped
+            // (not tracked) so nothing personal reaches the screen.
+            if (Demo.enabled) return
             notif.tracked = true
             notif.closed.connect(() => root._markDismissed(notif.id))
             root._add(notif)
@@ -380,7 +383,7 @@ Singleton {
     Process { running: true; command: ["mkdir", "-p", Quickshell.env("HOME") + "/.local/state/aqua"] }
     FileView {
         id: store
-        path: Settings.notifications.persist ? root._storePath : ""
+        path: Settings.notifications.persist && !Demo.enabled ? root._storePath : ""
         printErrors: false
         atomicWrites: true
         onLoaded: { if (!root._restored) { root._restored = true; root._restore(text()) } }
@@ -389,13 +392,57 @@ Singleton {
     Timer {
         id: saveTimer
         interval: 1500
-        onTriggered: if (Settings.notifications.persist && root._restored) store.setText(root._snapshot())
+        onTriggered: if (Settings.notifications.persist && root._restored && !Demo.enabled) store.setText(root._snapshot())
     }
     Connections {
         target: _historyModel
         function onCountChanged() { saveTimer.restart() }
     }
     onUnreadCountChanged: saveTimer.restart()
+
+    // ── Demo mode ─────────────────────────────────────────────────────────
+    // History seeded from Demo; `demoPush()` (IPC `demo notify`) delivers the
+    // next scripted notification as if it had just arrived: banner, island,
+    // unread count. None of it is saved.
+    function demoPush() {
+        if (!Demo.enabled) return
+        var n = Demo.nextPush()
+        var data = {
+            notifId: -2000 - _demoCount++, timeMs: Date.now(), urgency: 1, appName: n.app, appIcon: n.icon,
+            image: "", summary: n.summary, body: n.body, timeStr: Qt.formatTime(new Date(), "h:mm ap"),
+            actionsJson: "[]", hasDefault: false, read: false, dismissed: false
+        }
+        if (!dnd) root.toastRequested(data)
+        _historyModel.insert(0, data)
+        unreadCount++
+        var g = _groupIndexOf(data.appName)
+        if (g >= 0) _appGroupsModel.remove(g)
+        var same = 0, unread = 0
+        for (var i = 0; i < _historyModel.count; i++) {
+            var e = _historyModel.get(i)
+            if (e.appName === data.appName) { same++; if (!e.read) unread++ }
+        }
+        _appGroupsModel.insert(0, { appName: data.appName, appIcon: data.appIcon, count: same,
+                                    unreadCount: unread, collapsed: true })
+    }
+    property int _demoCount: 0
+    Component.onCompleted: {
+        if (!Demo.enabled) return
+        _restored = true
+        var rows = Demo.notifications()
+        for (var i = 0; i < rows.length; i++) {
+            var d = rows[i]
+            _historyModel.append(d)
+            if (!d.read) unreadCount++
+            var g = _groupIndexOf(d.appName)
+            if (g < 0) _appGroupsModel.append({ appName: d.appName, appIcon: d.appIcon, count: 1,
+                                                unreadCount: d.read ? 0 : 1, collapsed: true })
+            else {
+                _appGroupsModel.setProperty(g, "count", _appGroupsModel.get(g).count + 1)
+                if (!d.read) _appGroupsModel.setProperty(g, "unreadCount", _appGroupsModel.get(g).unreadCount + 1)
+            }
+        }
+    }
 
     // ── Reactive views ────────────────────────────────────────────────────
     // Bumped on any history change so JS-array views (per-app lists in the

@@ -10,9 +10,13 @@ import ".."
 Page {
     id: page
     title: "About"
-    property var info: ({})
+    // Demo mode: invented hardware in place of fastfetch's answer.
+    property var info: Demo.enabled ? {
+        Host: { name: Demo.about.host }, OS: { prettyName: Demo.about.os }, CPU: { cpu: Demo.about.cpu },
+        GPU: [{ name: Demo.about.gpu }], Kernel: { release: Demo.about.kernel }, WM: { prettyName: Demo.about.wm }
+    } : ({})
     Process {
-        running: true
+        running: !Demo.enabled
         command: ["fastfetch", "--format", "json", "--structure", "Host:CPU:GPU:Memory:Disk:OS:Kernel:Uptime:WM"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -44,7 +48,7 @@ Page {
     Section {
         SettingRow { label: "Processor"; Label { text: page.info.CPU ? page.info.CPU.cpu : "…"; secondary: true } }
         SettingRow { label: "Graphics"; Label { text: page.info.GPU && page.info.GPU.length ? page.info.GPU[0].name : "…"; secondary: true } }
-        SettingRow { label: "Memory"; Label { text: page.info.Memory ? page.fmtBytes(page.info.Memory.total) : "…"; secondary: true } }
+        SettingRow { label: "Memory"; Label { text: Demo.enabled ? Demo.about.memory : page.info.Memory ? page.fmtBytes(page.info.Memory.total) : "…"; secondary: true } }
         SettingRow { label: "Kernel"; Label { text: page.info.Kernel ? page.info.Kernel.release : "…"; secondary: true } }
         SettingRow { label: "Window manager"; Label { text: page.info.WM ? (page.info.WM.prettyName || page.info.WM.processName) + " " + (page.info.WM.version || "") : "niri"; secondary: true } }
         SettingRow { label: "Shell"; last: true; Label { text: "aqua on Quickshell"; secondary: true } }
@@ -52,7 +56,7 @@ Page {
     Section {
         SettingRow {
             label: "Configuration"
-            sublabel: Quickshell.shellDir
+            sublabel: Demo.enabled ? "~/.config/quickshell/aqua" : Quickshell.shellDir
             RowLayout {
                 Button { text: "Open Folder"; onClicked: Quickshell.execDetached(["xdg-open", Quickshell.shellDir]) }
                 Button { text: "settings.json"; onClicked: Quickshell.execDetached(["xdg-open", Settings.path]) }

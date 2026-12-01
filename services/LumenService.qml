@@ -98,6 +98,8 @@ Singleton {
         _full = ""
         streaming = true
 
+        if (Demo.enabled) { _full = ""; demoStream.start(); return true }
+
         var body = JSON.stringify({ model: model, messages: api, stream: true })
         // Body on stdin, not argv: images make it large.
         chatProc.command = ["curl", "-s", "-N", "-X", "POST", LemonadeService.baseUrl + "/v1/chat/completions",
@@ -106,7 +108,34 @@ Singleton {
         chatProc.running = true
         return true
     }
-    function stop() { if (chatProc.running) chatProc.running = false }
+    function stop() {
+        if (demoStream.running) { demoStream.stop(); _demoDone() }
+        if (chatProc.running) chatProc.running = false
+    }
+
+    // Demo mode: Demo's canned reply, streamed a few characters at a time
+    // like a real one. Nothing is saved.
+    Timer {
+        id: demoStream
+        interval: 30
+        repeat: true
+        onTriggered: {
+            var reply = Demo.lumen.reply
+            root._full = reply.substring(0, root._full.length + 4)
+            var full = root._full
+            root._update(root._streamId, c => {
+                var last = c.messages[c.messages.length - 1]
+                c.messages[c.messages.length - 1] = Object.assign({}, last, { content: full, raw: full })
+            })
+            root.delta()
+            if (full.length >= reply.length) { stop(); root._demoDone() }
+        }
+    }
+    function _demoDone() {
+        streaming = false
+        _streamId = ""
+        delta()
+    }
 
     property string _streamId: ""
     property string _full: ""
@@ -172,12 +201,12 @@ Singleton {
     // ── Persistence ───────────────────────────────────────────────────────
     readonly property string _path: Quickshell.env("HOME") + "/.local/state/aqua/lumen-chats.json"
     function save() {
-        if (!loaded) return
+        if (!loaded || Demo.enabled) return
         store.setText(JSON.stringify({ model: model, currentId: currentId, chats: chats }))
     }
     FileView {
         id: store
-        path: root._path
+        path: Demo.enabled ? "" : root._path
         printErrors: false
         atomicWrites: true
         onLoaded: {
@@ -190,7 +219,7 @@ Singleton {
             root.loaded = true
             root._autoLoad()
         }
-        onLoadFailed: legacy.path = Quickshell.env("HOME") + "/.local/share/quickshell/ai_session.json"
+        onLoadFailed: if (!Demo.enabled) legacy.path = Quickshell.env("HOME") + "/.local/share/quickshell/ai_session.json"
     }
     // First run: import the old panel's single session as the first chat.
     FileView {
@@ -215,5 +244,14 @@ Singleton {
         }
         onLoadFailed: { root.loaded = true; root._autoLoad() }
     }
-    Component.onCompleted: { if (LemonadeService.loadedModel) model = LemonadeService.loadedModel; LemonadeService.refreshStatus() }
+    Component.onCompleted: {
+        if (Demo.enabled) {
+            chats = Demo.lumenChats()
+            currentId = chats.length ? chats[0].id : ""
+            model = Demo.lumen.model
+            loaded = true
+            return
+        }
+        if (LemonadeService.loadedModel) model = LemonadeService.loadedModel; LemonadeService.refreshStatus()
+    }
 }

@@ -12,11 +12,13 @@ import Quickshell.Io
 import qs.config
 import qs.components
 import qs.notifications
+import qs.services
 
 LockCard {
     id: root
     size: "medium"
-    property var history: []
+    // Demo mode: Demo's notifications instead of the saved history.
+    property var history: Demo.enabled ? Demo.notifications() : []
     readonly property string privacy: Settings.lock.notificationPrivacy
 
     // [{ app, icon, count, latest: { summary, body } }], most recent app first
@@ -33,7 +35,7 @@ LockCard {
     readonly property int total: groups.reduce((s, g) => s + g.count, 0)
 
     FileView {
-        path: Quickshell.env("HOME") + "/.local/state/aqua/notifications.json"
+        path: Demo.enabled ? "" : Quickshell.env("HOME") + "/.local/state/aqua/notifications.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

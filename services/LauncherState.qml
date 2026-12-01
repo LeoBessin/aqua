@@ -25,7 +25,7 @@ Singleton {
     property var targetScreen: null
     property string query: ""
     readonly property bool active: mode !== ""
-    readonly property string home: Quickshell.env("HOME")
+    readonly property string home: Demo.enabled ? Demo.home : Quickshell.env("HOME")
     property string currentDir: ""
 
     property var emoji: []
@@ -214,7 +214,8 @@ Singleton {
             return clip.filter(x => !q || x.preview.toLowerCase().indexOf(q.toLowerCase()) >= 0).map(x => ({
                 kind: "", title: x.isImage ? "Image" : x.preview, subtitle: x.isImage ? x.preview : "",
                 icon: x.imgPath || "content_paste", iconType: x.imgPath ? "thumb" : "glyph", score: 0,
-                run: () => Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", x.id])
+                run: Demo.enabled ? () => Quickshell.execDetached(["wl-copy", x.preview])
+                                  : () => Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", x.id])
             }))
         }
         return out
@@ -231,6 +232,7 @@ Singleton {
     function browse(path) {
         currentDir = path
         query = ""
+        if (Demo.enabled) { files = Demo.files(path); return }
         fileProc.running = false
         fileProc.running = true
     }
@@ -255,7 +257,10 @@ Singleton {
     // Image thumbnails are decoded to $XDG_RUNTIME_DIR/aqua-clip (wiped on each
     // load) instead of the old bar's ever-growing /tmp/qs_clip_*.
     readonly property string _clipDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/aqua-clip"
-    function _loadClip() { clipProc.running = false; clipProc.running = true }
+    function _loadClip() {
+        if (Demo.enabled) { clip = Demo.clipboard(); return }
+        clipProc.running = false; clipProc.running = true
+    }
     Process {
         id: clipProc
         command: ["cliphist", "list"]
@@ -316,7 +321,7 @@ Singleton {
         var u = Object.assign({}, usage)
         u[id] = (u[id] || 0) + 1
         usage = u
-        usageFile.setText(JSON.stringify(u))
+        if (!Demo.enabled) usageFile.setText(JSON.stringify(u))
     }
     FileView {
         id: usageFile

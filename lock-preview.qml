@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.lock
+import qs.services
 
 ShellRoot {
     id: root
@@ -44,7 +45,7 @@ ShellRoot {
             message: root.s.msg
             messageIsError: root.s.err
             capsOn: root.s.caps
-            username: Quickshell.env("USER") ?? ""
+            username: Demo.enabled ? Demo.username : (Quickshell.env("USER") ?? "")
             revealed: root.s.shown
             shakeTrigger: root.stage === 5 ? 1 : 0
         }

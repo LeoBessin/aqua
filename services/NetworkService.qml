@@ -13,16 +13,16 @@ Singleton {
 
     readonly property var _devices: Networking.devices.values
     readonly property var wifiDev: _devices.find(d => d.type === DeviceType.Wifi) || null
-    readonly property var wiredDev: _devices.find(d => d.type === DeviceType.Wired && d.hasLink) || null
+    readonly property var wiredDev: Demo.enabled ? null : _devices.find(d => d.type === DeviceType.Wired && d.hasLink) || null
 
-    readonly property bool wifiEnabled: Networking.wifiEnabled
+    readonly property bool wifiEnabled: Demo.enabled ? Demo.wifiOn : Networking.wifiEnabled
     readonly property bool wifiHardwareEnabled: Networking.wifiHardwareEnabled
-    function setWifiEnabled(on) { Networking.wifiEnabled = on }
+    function setWifiEnabled(on) { if (Demo.enabled) Demo.wifiOn = on; else Networking.wifiEnabled = on }
 
     // Sorted: connected first, then known, then by signal.
     readonly property var networks: {
-        if (!wifiDev) return []
-        var list = wifiDev.networks.values.slice()
+        if (!wifiDev && !Demo.enabled) return []
+        var list = (Demo.enabled ? Demo.wifiNetworks : wifiDev.networks.values).slice()
         list.sort((a, b) => (b.connected - a.connected) || (b.known - a.known)
                             || (b.signalStrength - a.signalStrength))
         return list

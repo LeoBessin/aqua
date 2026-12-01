@@ -12,7 +12,8 @@ import ".."
 
 BarItem {
     id: root
-    show: SystemTray.items.values.length > 0
+    // Hidden in demo mode: tray items are real apps with real tooltips and menus.
+    show: SystemTray.items.values.length > 0 && !Demo.enabled
     interactive: false
     spacing: 0
     Repeater {

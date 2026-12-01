@@ -233,6 +233,15 @@ Item {
             out.push(b)
         }
 
+        // Demo mode: the laptop pack stays real, peripherals come from Demo.
+        if (Demo.enabled) {
+            for (let k = out.length - 1; k >= 0; k--) if (!out[k].isLaptop) out.splice(k, 1)
+            const demo = Demo.batteryDevices
+            for (let m = 0; m < demo.length; m++)
+                out.push({ key: demo[m].address, name: demo[m].name, icon: root._iconForBluez(demo[m].icon),
+                           percent: Math.round(demo[m].battery * 100), charging: false, full: false, isLaptop: false })
+        }
+
         out.sort((a, b) => {
             if (a.isLaptop !== b.isLaptop) return a.isLaptop ? -1 : 1
             return a.name.localeCompare(b.name)

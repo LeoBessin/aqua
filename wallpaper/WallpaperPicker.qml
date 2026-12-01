@@ -230,6 +230,7 @@ PanelWindow {
                 Label {
                     text: root.query !== "" ? "Search"
                         : root.atRoot ? "Wallpapers"
+                        : Demo.enabled ? "Collection"
                         : root.pretty(WallpaperService.browseDir.substring(WallpaperService.browseDir.lastIndexOf("/") + 1))
                     font.pixelSize: Appearance.fsHeading
                     font.weight: Font.Bold

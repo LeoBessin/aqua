@@ -305,7 +305,7 @@ Singleton {
     property bool _shelfLoaded: false
     FileView {
         id: shelfFile
-        path: Quickshell.env("HOME") + "/.local/state/aqua/shelf.json"
+        path: Demo.enabled ? "" : Quickshell.env("HOME") + "/.local/state/aqua/shelf.json"
         printErrors: false
         atomicWrites: true
         onLoaded: {
@@ -328,7 +328,9 @@ Singleton {
             }
         }
     }
-    onShelfChanged: if (_shelfLoaded) shelfFile.setText(JSON.stringify(shelf))
+    onShelfChanged: if (_shelfLoaded && !Demo.enabled) shelfFile.setText(JSON.stringify(shelf))
+    // Demo mode: Demo's Shelf, kept in memory only.
+    Component.onCompleted: if (Demo.enabled) shelf = Demo.shelf()
 
     // ── Drops from browsers ───────────────────────────────────────────────
     // A drop is summarised by the DropArea into

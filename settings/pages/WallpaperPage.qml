@@ -91,7 +91,8 @@ Page {
             onClicked: WallpaperService.up()
         }
         Label {
-            text: (WallpaperService.browseDir || WallpaperService.root_).replace(WallpaperService.home, "~")
+            text: Demo.enabled ? "~/Pictures/Wallpapers"
+                : (WallpaperService.browseDir || WallpaperService.root_).replace(WallpaperService.home, "~")
             font.weight: Font.DemiBold
             Layout.fillWidth: true
         }

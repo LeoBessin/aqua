@@ -201,7 +201,7 @@ Singleton {
 
     // ── Location ──────────────────────────────────────────────────────────
     function _applyConfigLocation() {
-        if (!root._fixed) return false
+        if (!root._fixed || Demo.enabled) return false
         var changed = (latitude !== Settings.weather.latitude)
                    || (longitude !== Settings.weather.longitude)
         latitude       = Settings.weather.latitude
@@ -214,6 +214,7 @@ Singleton {
     // A refresh only re-resolves the location when the cached one has aged past
     // the TTL; normally it goes straight to the forecast request.
     function _ensureLocation() {
+        if (Demo.enabled) { _applyDemo(); return }
         if (root._fixed) {
             _applyConfigLocation()
             _fetchWeather()
@@ -227,7 +228,7 @@ Singleton {
     }
 
     function _resolveLocation() {
-        if (geoProc.running) return
+        if (geoProc.running || Demo.enabled) return
         // Wi-Fi → BeaconDB, a remembered fix, then ip-api.com (see the script).
         // Setting weatherLatitude / weatherLongitude in config.json skips this
         // call entirely.
@@ -290,6 +291,7 @@ Singleton {
     // pointless backoff, so an in-flight request is left alone unless the caller
     // explicitly forces a replacement.
     function _fetchWeather(force) {
+        if (Demo.enabled) { _applyDemo(); return }
         if (!_locationKnown) { _resolveLocation(); return }
         if (weatherProc.running && !force) return
         loading  = true
@@ -467,7 +469,7 @@ Singleton {
     // ── Disk cache ────────────────────────────────────────────────────────
     FileView {
         id: cacheFile
-        path: root._cachePath
+        path: Demo.enabled ? "" : root._cachePath
         preload: true
         printErrors: false      // no cache on a first run is the normal case
         atomicWrites: true
@@ -499,6 +501,7 @@ Singleton {
     }
 
     function _saveCache() {
+        if (Demo.enabled) return
         cacheFile.setText(JSON.stringify({
             lat:       latitude,
             lon:       longitude,
@@ -507,6 +510,22 @@ Singleton {
             fetchedAt: lastFetch,
             data:      _raw
         }))
+    }
+
+    // ── Demo mode ─────────────────────────────────────────────────────────
+    // Fixed readings and an invented town from Demo; no location lookup, no
+    // request, no cache write.
+    function _applyDemo() {
+        latitude       = Demo.weather.lat
+        longitude      = Demo.weather.lon
+        locationName   = Demo.weather.city
+        _locationKnown = true
+        if (_applyData(Demo.weatherPayload())) {
+            loading   = false
+            errorText = ""
+            lastFetch = Date.now()
+            nowMs     = lastFetch
+        }
     }
 
     // ── Scheduling ────────────────────────────────────────────────────────
@@ -570,7 +589,7 @@ Singleton {
         target: Settings.weather
         function onLatitudeChanged()  { if (root._fixed && root._applyConfigLocation()) root._fetchWeather() }
         function onLongitudeChanged() { if (root._fixed && root._applyConfigLocation()) root._fetchWeather() }
-        function onLocationNameChanged() { if (root._fixed) root.locationName = Settings.weather.locationName }
+        function onLocationNameChanged() { if (root._fixed && !Demo.enabled) root.locationName = Settings.weather.locationName }
         function onUnitsChanged() { if (root._started) root._fetchWeather(true) }
     }
 }

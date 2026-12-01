@@ -78,7 +78,8 @@ Singleton {
                     out.push({ path: t[1], name: t[1].substring(t[1].lastIndexOf("/") + 1), isDir: t[0] === "d" })
                 })
                 out.sort((a, b) => (b.isDir - a.isDir) || a.name.localeCompare(b.name, undefined, { numeric: true }))
-                root.entries = out
+                // Demo mode: real file and folder names are replaced with numbered ones.
+                root.entries = Demo.enabled ? out.map((e, i) => Object.assign({}, e, { name: Demo.wallpaperName(e, i) })) : out
             }
         }
     }

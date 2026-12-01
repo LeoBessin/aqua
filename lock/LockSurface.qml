@@ -148,7 +148,7 @@ Item {
                 id: face
                 anchors.fill: parent
                 anchors.margins: 1
-                source: "file://" + Quickshell.env("HOME") + "/.face"
+                source: Demo.enabled ? "" : "file://" + Quickshell.env("HOME") + "/.face"
                 fillMode: Image.PreserveAspectCrop
                 visible: status === Image.Ready
                 layer.enabled: true

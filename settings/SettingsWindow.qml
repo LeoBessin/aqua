@@ -84,7 +84,7 @@ FloatingWindow {
                         }
                         Label {
                             anchors.centerIn: parent
-                            text: (Quickshell.env("USER") || "?").charAt(0).toUpperCase()
+                            text: ((Demo.enabled ? Demo.username : Quickshell.env("USER")) || "?").charAt(0).toUpperCase()
                             color: Appearance.onAccent
                             font.pixelSize: 18
                             font.weight: Font.DemiBold
@@ -92,7 +92,7 @@ FloatingWindow {
                     }
                     ColumnLayout {
                         spacing: 0
-                        Label { text: Quickshell.env("USER") || "User"; font.weight: Font.DemiBold }
+                        Label { text: (Demo.enabled ? Demo.username : Quickshell.env("USER")) || "User"; font.weight: Font.DemiBold }
                         Label { text: "aqua · niri"; secondary: true; font.pixelSize: Appearance.fsSmall }
                     }
                 }

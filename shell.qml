@@ -132,6 +132,12 @@ ShellRoot {
         function copy(): void { IslandState.copyAll() }
     }
     IpcHandler {
+        // Demo mode only (AQUA_DEMO=1); does nothing otherwise.
+        target: "demo"
+        function notify(): void { NotifService.demoPush() }
+        function next(): void { if (Demo.enabled) Demo.player.next() }
+    }
+    IpcHandler {
         target: "shell"
         function closeAll(): void { ShellState.closeAll() }
         function reload(): void { PowerService.reloadShell() }

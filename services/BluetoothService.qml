@@ -7,12 +7,15 @@ import Quickshell.Bluetooth
 Singleton {
     id: root
 
-    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property var adapter: Demo.enabled ? Demo.btAdapter : Bluetooth.defaultAdapter
     readonly property bool available: adapter !== null
     readonly property bool enabled: adapter ? adapter.enabled : false
     readonly property bool discovering: adapter ? adapter.discovering : false
-    readonly property var devices: adapter ? adapter.devices.values.slice().sort(
-        (a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name)) : []
+    readonly property var devices: {
+        var list = Demo.enabled ? Demo.btDevices : adapter ? adapter.devices.values : null
+        return list ? list.slice().sort(
+            (a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name)) : []
+    }
     readonly property var connected: devices.filter(d => d.connected)
     readonly property var paired: devices.filter(d => d.paired || d.bonded)
 
