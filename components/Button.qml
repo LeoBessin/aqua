@@ -15,7 +15,7 @@ Rectangle {
 
     implicitHeight: 28
     implicitWidth: row.implicitWidth + 24
-    radius: Appearance.radiusSm
+    radius: height / 2                  // macOS 26: capsule
     opacity: enabled_ ? 1 : 0.45
     color: primary ? (ma.pressed ? Qt.darker(Appearance.accent, 1.15) : hovered ? Qt.lighter(Appearance.accent, 1.08) : Appearance.accent)
                    : (ma.pressed ? Appearance.pressed : hovered ? Appearance.cardHover : Appearance.control)

@@ -83,6 +83,35 @@ Page {
 
     Section {
         title: "Materials"
+        ChoiceRow {
+            label: "Glass"
+            model: [{ label: "Liquid", value: "liquid" }, { label: "Frosted", value: "frost" }]
+            current: Settings.appearance.glassStyle
+            onSelected: (v) => Settings.appearance.glassStyle = v
+        }
+        SliderRow {
+            visible: Appearance.liquidGlass
+            label: "Refraction"
+            sublabel: "How far the glass edge bends the wallpaper (menu bar, Dock)"
+            from: 0; to: 2; decimals: 2; suffix: "×"
+            value: Settings.appearance.glassRefraction
+            onMoved: (v) => Settings.appearance.glassRefraction = v
+        }
+        SliderRow {
+            visible: Appearance.liquidGlass
+            label: "Dispersion"
+            sublabel: "Colour fringing where the edge bends the light"
+            from: 0; to: 0.5; decimals: 2
+            value: Settings.appearance.glassDispersion
+            onMoved: (v) => Settings.appearance.glassDispersion = v
+        }
+        SliderRow {
+            label: "Glass brightness"
+            sublabel: "Lifts the glass colour toward grey (dark mode) or white (light mode)"
+            from: 0; to: 1; decimals: 2
+            value: Settings.appearance.glassBrightness
+            onMoved: (v) => Settings.appearance.glassBrightness = v
+        }
         SliderRow {
             label: "Glass opacity"
             sublabel: "How much of what's behind panels shows through"

@@ -178,6 +178,11 @@ PanelWindow {
     Timer { id: unstick; interval: 450; onTriggered: root.stick = false }
 
     // ── Dock ──────────────────────────────────────────────────────────────
+    WallpaperBackdrop {
+        id: wall
+        screen: root.modelData
+        active: Appearance.liquidGlass && !Settings.dock.autoHide
+    }
     GlassRect {
         id: bg
         parent: zone
@@ -188,6 +193,10 @@ PanelWindow {
         height: root.barH
         radius: Appearance.radiusXl
         color: Appearance.glass
+        // A dock that reserves its space only ever has the wallpaper behind it:
+        // refract that. An auto-hiding one floats over windows: lens over the blur.
+        backdrop: Settings.dock.autoHide ? null : wall
+        screenPos: Qt.point(zone.x + x, root.modelData.height - root.height + zone.y + y)
         Behavior on width { enabled: !root.magnifying; NumberAnimation { duration: Appearance.durMed; easing.type: Appearance.easing } }
 
         Row {

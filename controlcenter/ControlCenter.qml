@@ -1,6 +1,9 @@
 // ControlCenter.qml — macOS Big Sur Control Center. Modules are toggled from
 // Settings.controlCenter.modules. Connectivity rows and Sound drill into
 // detail pages (with a back chevron) inside the same popover.
+// The main page is `bare` (like the Notification Center): no panel, each module
+// is its own glass card (lerp / macOS 26), each listing its blur Region. The
+// detail pages are one list, so they get the usual single panel.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -14,6 +17,12 @@ Item {
     implicitHeight: (page === "" ? main.implicitHeight : detail.implicitHeight) + 20
     property real radius: Appearance.radiusXl
     property string page: ""
+    readonly property bool bare: page === ""
+    // Read by PopoverHost for the window's blur. Visibility is tracked, so hidden modules drop out.
+    readonly property var blurRegions: bare
+        ? [connCard, focusTile, modeTile, nightTile, dispCard, sndCard, npCard, updTile, wallTile, setTile]
+            .filter(c => c.visible).map(c => c.region)
+        : []
     readonly property var mods: Settings.controlCenter.modules
     function has(m) { return mods.indexOf(m) >= 0 }
 
@@ -33,6 +42,8 @@ Item {
 
             // Connectivity block
             Card {
+                id: connCard
+                glass: root.bare
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.fillHeight: true
@@ -79,6 +90,8 @@ Item {
                 Layout.preferredWidth: 1
                 spacing: 8
                 Tile {
+                    id: focusTile
+                    glass: root.bare
                     visible: root.has("focus")
                     Layout.fillWidth: true
                     icon: NotifService.dnd ? "dark_mode" : "do_not_disturb_on"
@@ -91,6 +104,8 @@ Item {
                     Layout.fillWidth: true
                     spacing: 8
                     Tile {
+                        id: modeTile
+                        glass: root.bare
                         Layout.fillWidth: true
                         compact: true
                         icon: Appearance.dark ? "dark_mode" : "light_mode"
@@ -99,6 +114,8 @@ Item {
                         onToggled: Settings.appearance.mode = Appearance.dark ? "light" : "dark"
                     }
                     Tile {
+                        id: nightTile
+                        glass: root.bare
                         visible: root.has("nightshift")
                         Layout.fillWidth: true
                         compact: true
@@ -112,6 +129,8 @@ Item {
         }
 
         Card {
+            id: dispCard
+            glass: root.bare
             visible: root.has("display") && BrightnessService.available
             Layout.fillWidth: true
             implicitHeight: disp.implicitHeight + 20
@@ -148,6 +167,8 @@ Item {
         }
 
         Card {
+            id: sndCard
+            glass: root.bare
             visible: root.has("sound")
             Layout.fillWidth: true
             implicitHeight: snd.implicitHeight + 20
@@ -176,16 +197,27 @@ Item {
             }
         }
 
-        NowPlaying {
+        // NowPlaying draws its own (album-art) card; on the bare page it sits on glass.
+        Card {
+            id: npCard
+            glass: root.bare
             visible: root.has("media") && MediaService.active
             Layout.fillWidth: true
-            compact: true
+            implicitHeight: np.implicitHeight
+            radius: Appearance.radiusLg
+            NowPlaying {
+                id: np
+                anchors.fill: parent
+                compact: true
+            }
         }
 
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
             Tile {
+                id: updTile
+                glass: root.bare
                 visible: root.has("updates")
                 Layout.fillWidth: true
                 compact: true
@@ -195,6 +227,8 @@ Item {
                 onToggled: ShellState.openPopover("updates", ShellState.popoverScreen, ShellState.anchorX)
             }
             Tile {
+                id: wallTile
+                glass: root.bare
                 Layout.fillWidth: true
                 compact: true
                 icon: "wallpaper"
@@ -202,6 +236,8 @@ Item {
                 onToggled: ShellState.openWallpicker(ShellState.popoverScreen)
             }
             Tile {
+                id: setTile
+                glass: root.bare
                 Layout.fillWidth: true
                 compact: true
                 icon: "settings"

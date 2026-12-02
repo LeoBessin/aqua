@@ -35,7 +35,12 @@ Singleton {
 
     // ── Palette ───────────────────────────────────────────────────────────
     readonly property real tint: Settings.appearance.tint
+    // Liquid glass is clearer than the flat frosted fill: the lens rim, not the
+    // fill, makes the edge, so the same slider position lets more show through.
+    // Light glass stays whiter (as macOS does): thinned out over dark content it
+    // turns a muddy grey and dark labels on it stop reading.
     readonly property real glassAlpha: Settings.appearance.transparency
+                                       * (Settings.appearance.glassStyle !== "liquid" ? 1 : dark ? 0.72 : 1.08)
 
     readonly property color _neutralBase:  dark ? "#1e1e20" : "#f6f6f8"
     readonly property color _neutralRaise: dark ? "#2c2c2e" : "#ffffff"
@@ -45,13 +50,39 @@ Singleton {
     readonly property color accentSoft:  alpha(scheme.primary, dark ? 0.22 : 0.16)
 
     // Glass: menu bar, popovers, panels. Composited over the compositor blur.
-    readonly property color glass:       alpha(mix(_neutralBase, scheme.surface_container, tint), glassAlpha)
-    readonly property color glassStrong: alpha(mix(_neutralBase, scheme.surface_container, tint), Math.min(0.96, glassAlpha + 0.16))
-    readonly property color barGlass:    alpha(mix(_neutralBase, scheme.surface_container, tint),
+    // Glass brightness lifts the base toward Apple's systemGray (dark; still under white
+    // text) or pure white (light). Lowering opacity alone can't lighten dark glass.
+    readonly property color _glassBase:  mix(mix(_neutralBase, scheme.surface_container, tint),
+                                             dark ? "#8e8e93" : "#ffffff", Settings.appearance.glassBrightness)
+    readonly property color glass:       alpha(_glassBase, glassAlpha)
+    readonly property color glassStrong: alpha(_glassBase, Math.min(0.96, glassAlpha + 0.16))
+    readonly property color barGlass:    alpha(_glassBase,
                                                Math.max(0.0, Math.min(1.0, glassAlpha * Settings.bar.opacity - 0.12)))
+    // Liquid glass (components/LiquidGlass.qml, shaders/liquidglass.frag).
+    readonly property bool liquidGlass:     Settings.appearance.glassStyle === "liquid"
+    readonly property real glassBezel:      Math.round(18 * rs)     // curved band along the edge, px
+    readonly property real glassRefraction: 14 * Settings.appearance.glassRefraction   // edge bend, px
+    readonly property real glassDispersion: Settings.appearance.glassDispersion
+    readonly property real glassMagnify:    0.04                    // centre magnification
+    readonly property real glassBlurPx:     7                       // backdrop blur, px (wallpaper mode)
+    readonly property real glassSaturation: 1.25
+    readonly property real glassTintMix:    0.45                    // share of glass colour over the backdrop
+    readonly property real glassRim:        dark ? 1.0 : 0.85       // highlight strength
+    readonly property real glassGrain:      0.006
+    readonly property real glassShadow:     dark ? 0.22 : 0.10      // outside the slab only
+    // How far that shadow reaches past the slab. A clipping parent (a ScrollArea)
+    // needs this much room around its glass cards or the shadow is cut off square.
+    readonly property int  glassShadowReach: 22
+    readonly property real glassLift:       Settings.appearance.glassBrightness * (dark ? 0.15 : 0.12)   // capped: white text must still read
+    readonly property real glassSheen:      dark ? 0.035 : 0.10     // top-lit body
+    readonly property vector2d glassLight:  Qt.vector2d(0.55, 0.835) // direction the light travels (from top-left)
     // Opaque surfaces: settings window, lock fallback.
     readonly property color window:      mix(_neutralBase, scheme.surface, tint)
-    readonly property color sidebar:     alpha(mix(dark ? "#262628" : "#e8e8ed", scheme.surface_container_high, tint), dark ? 0.9 : 0.85)
+    // Translucent app windows (Settings, Lumen; Nautilus matches in gtk.css): niri
+    // blurs what's behind them (contrib/niri/aqua.kdl). The content pane stays
+    // fairly opaque for reading, the sidebar is the see-through part, as on macOS.
+    readonly property color windowGlass: alpha(window, dark ? 0.78 : 0.82)
+    readonly property color sidebar:     alpha(mix(dark ? "#262628" : "#e8e8ed", scheme.surface_container_high, tint), dark ? 0.55 : 0.6)
     // Cards nested inside glass (CC tiles, NC notifications, widgets).
     readonly property color card:        dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.55)
     readonly property color cardHover:   dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(1, 1, 1, 0.75)
@@ -95,12 +126,20 @@ Singleton {
 
     // ── Geometry ──────────────────────────────────────────────────────────
     readonly property real rs: Settings.appearance.radiusScale
-    readonly property int radiusXs:    Math.round(5 * rs)
-    readonly property int radiusSm:    Math.round(8 * rs)    // buttons, fields, rows
-    readonly property int radiusMd:    Math.round(12 * rs)   // cards, tiles
-    readonly property int radiusLg:    Math.round(16 * rs)   // popovers, panels
-    readonly property int radiusXl:    Math.round(22 * rs)   // dock, spotlight, sheets
-    readonly property int radiusNotif: Math.round(18 * rs)   // notification cards (banners, NC)
+    // macOS 26 proportions: rounder, and concentric — a shape nested in another
+    // with `inset` of padding gets `outer − inset` (see concentric()), so the
+    // Control Center's cards (Md) sit exactly inside its panel (Xl, 10px margin).
+    readonly property int radiusXs:    Math.round(6 * rs)
+    readonly property int radiusSm:    Math.round(10 * rs)   // fields, rows, icon buttons
+    readonly property int radiusMd:    Math.round(18 * rs)   // cards, tiles (= Xl − 10)
+    readonly property int radiusLg:    Math.round(22 * rs)   // popovers, panels
+    readonly property int radiusXl:    Math.round(28 * rs)   // dock, spotlight, sheets, Control Center
+    readonly property int radiusNotif: Math.round(24 * rs)   // notification cards (banners, NC)
+    // Menus: the highlighted row and the menu's own corner share a centre.
+    readonly property int menuInset:      6
+    readonly property int radiusMenuItem: Math.round(8 * rs)
+    readonly property int radiusMenu:     radiusMenuItem + menuInset
+    function concentric(outer, inset) { return Math.max(radiusXs, outer - inset) }
 
     readonly property int barHeight:   Settings.bar.height
     readonly property int barPad:      10

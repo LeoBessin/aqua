@@ -39,17 +39,25 @@ Item {
     Timer { interval: 800; running: true; onTriggered: NotifService.markAllRead() }
 
     ScrollArea {
+        id: scroll
+        // The scroll area clips, so it reaches `sp` past the cards on each side
+        // and the content is inset by as much: the cards stay put, their glass
+        // shadows fit inside the clip instead of being cut off square.
+        readonly property int sp: Appearance.glassShadowReach
         anchors.fill: parent
         anchors.margins: 6
+        anchors.leftMargin: 6 - sp
+        anchors.rightMargin: 6 - sp
+        barInset: sp
         onContentYChanged: root._refresh()
         onContentHeightChanged: Qt.callLater(root._refresh)
 
-        // Inset so each card's hover close button (6px outside its top-left
-        // corner) isn't clipped by the scroll area.
+        // Also inset 8px on the left so each card's hover close button (6px
+        // outside its top-left corner) isn't clipped.
         ColumnLayout {
-            x: 8
+            x: 8 + scroll.sp
             y: 8
-            width: parent.width - 8
+            width: parent.width - 8 - scroll.sp * 2
             spacing: 10
 
             // Small glass pills, right-aligned like macOS's "Show Less" / clear.
@@ -102,7 +110,7 @@ Item {
                     anchors.margins: Appearance.padLg
                 }
             }
-            Item { implicitHeight: 8 }
+            Item { implicitHeight: scroll.sp }   // room for the last card's shadow
         }
     }
 }

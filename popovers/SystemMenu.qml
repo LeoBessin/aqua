@@ -9,7 +9,7 @@ Item {
     id: root
     implicitWidth: 250
     implicitHeight: list.implicitHeight + 12
-    property real radius: Appearance.radiusMd
+    property real radius: Appearance.radiusMenu
     property string confirm: ""      // action awaiting a second click
 
     Timer { id: confirmReset; interval: 3000; onTriggered: root.confirm = "" }
@@ -21,7 +21,7 @@ Item {
     MenuList {
         id: list
         anchors.fill: parent
-        anchors.margins: 6
+        anchors.margins: Appearance.menuInset
         items: [
             { label: "About This Computer", icon: "info", action: () => { ShellState.openSettings("about") } },
             { separator: true },

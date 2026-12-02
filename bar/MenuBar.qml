@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.config
 import qs.services
+import qs.components
 
 PanelWindow {
     id: root
@@ -64,14 +65,31 @@ PanelWindow {
             visible: !root.plain
             anchors.fill: parent
             radius: root.floating ? Appearance.radiusMd : 0
-            color: Appearance.barGlass
-            border.width: root.floating || Settings.bar.showBorder ? 1 : 0
+            color: Appearance.liquidGlass ? "transparent" : Appearance.barGlass
+            border.width: !Appearance.liquidGlass && (root.floating || Settings.bar.showBorder) ? 1 : 0
             border.color: Appearance.separator
             Behavior on color { ColorAnimation { duration: Appearance.durMed } }
         }
+        // Liquid glass: the bar only ever sits over the wallpaper (it reserves its
+        // space), so it refracts the wallpaper itself rather than a blur.
+        Loader {
+            anchors.fill: parent
+            active: Appearance.liquidGlass && !root.plain
+            sourceComponent: LiquidGlass {
+                color: Appearance.barGlass
+                radius: bg.radius
+                backdrop: wall
+                screenPos: Qt.point(body.x, body.y)
+            }
+        }
+        WallpaperBackdrop {
+            id: wall
+            screen: root.modelData
+            active: Appearance.liquidGlass && !root.plain
+        }
         // Hairline under a flush bar, like the macOS menu bar.
         Rectangle {
-            visible: !root.floating && !root.plain
+            visible: !root.floating && !root.plain && !Appearance.liquidGlass
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1

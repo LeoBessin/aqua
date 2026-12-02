@@ -16,7 +16,7 @@ Item {
     property var stack: []
     implicitWidth: Math.max(220, col.implicitWidth + 12)
     implicitHeight: col.implicitHeight + 12
-    property real radius: Appearance.radiusMd
+    property real radius: Appearance.radiusMenu
 
     QsMenuOpener { id: opener }
     QsMenuOpener { id: sub }
@@ -26,14 +26,14 @@ Item {
     ColumnLayout {
         id: col
         anchors.fill: parent
-        anchors.margins: 6
+        anchors.margins: Appearance.menuInset
         spacing: 0
 
         Rectangle {
             visible: root.stack.length > 0
             Layout.fillWidth: true
             implicitHeight: 26
-            radius: Appearance.radiusXs
+            radius: Appearance.radiusMenuItem
             color: backMa.containsMouse ? Appearance.hover : "transparent"
             RowLayout {
                 anchors.fill: parent
@@ -76,7 +76,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     visible: !(row.e && row.e.isSeparator)
-                    radius: Appearance.radiusXs
+                    radius: Appearance.radiusMenuItem
                     color: ma.containsMouse && row.e && row.e.enabled ? Appearance.accent : "transparent"
                 }
                 RowLayout {

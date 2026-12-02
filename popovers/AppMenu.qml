@@ -11,14 +11,14 @@ Item {
     readonly property var entry: win ? AppsService.entry(win.app_id) : null
     implicitWidth: 250
     implicitHeight: list.implicitHeight + 12
-    property real radius: Appearance.radiusMd
+    property real radius: Appearance.radiusMenu
 
     function wa(a) { return () => CompositorService.action(a, "--id", root.win.id) }
 
     MenuList {
         id: list
         anchors.fill: parent
-        anchors.margins: 6
+        anchors.margins: Appearance.menuInset
         items: {
             if (!root.win) return [{ label: "No window", enabled: false }]
             var out = [{ label: root.entry ? root.entry.name : AppsService.name(root.win.app_id), enabled: false }, { separator: true }]

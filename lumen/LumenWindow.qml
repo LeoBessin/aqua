@@ -18,7 +18,11 @@ FloatingWindow {
     visible: ShellState.lumenOpen
     implicitWidth: 1000
     implicitHeight: 700
-    color: Appearance.window
+    // Translucent: the window itself is clear, the sidebar and this content pane
+    // each paint their own glass (stacked, the sidebar would turn opaque).
+    // niri blurs behind the window (contrib/niri/aqua.kdl).
+    color: "transparent"
+    surfaceFormat.opaque: false
     onVisibleChanged: {
         if (!visible) ShellState.lumenOpen = false
         else LemonadeService.refreshStatus()
@@ -27,12 +31,20 @@ FloatingWindow {
     readonly property string page: ShellState.lumenPage
     function go(p) { ShellState.lumenPage = p }
 
+    Rectangle {
+        x: sidebarPane.width
+        width: win.width - x
+        height: win.height
+        color: Appearance.windowGlass
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
         // ── Sidebar ───────────────────────────────────────────────────────
         Rectangle {
+            id: sidebarPane
             Layout.fillHeight: true
             Layout.preferredWidth: 248
             color: Appearance.sidebar

@@ -16,7 +16,9 @@ services/            singletons: CompositorService (niri event-stream), Notif, V
                      LauncherState, ShellState (which popover/panel is open), AiPanelState
 components/          design system: Icon, Label, GlassRect, Card, Button, IconButton, Toggle, Slider,
                      SegmentedControl, TextField, Section, SettingRow, Tile, MenuList, ScrollArea, Ring,
-                     BatteryGlyph, WeatherCard, CalendarGrid, BatteryRings, NowPlaying
+                     BatteryGlyph, WeatherCard, CalendarGrid, BatteryRings, NowPlaying,
+                     LiquidGlass + WallpaperBackdrop (see "Liquid glass" below)
+shaders/             liquidglass.frag + committed .qsb (rebuild: scripts/build-shaders.sh)
 bar/                 MenuBar, BarItem (base), WidgetRegistry (all widgets + their options), widgets/
 island/              DynamicIsland (per screen), IslandState (activities, event queue, Shelf), ShelfTile, Ear, Equalizer
 popovers/            PopoverHost (per screen; renders ShellState.popover) + every bar popover
@@ -78,7 +80,8 @@ greeter/sddm/        SDDM login theme (plain Qt Quick, self-contained: the sddm 
     `ShellState.togglePopover(name, screen, anchorX, data)`. Content may set `placement`
     ("anchor" | "right" | "bottom"), `radius`, `glass`, or `bare: true` (no panel at all —
     the content floats its own glass cards and lists their blur `Region`s in `blurRegions`; see the
-    Notification Center, and Banners for the same per-card blur).
+    Notification Center, the Control Center's main page (`Card { glass: true }` + its `region`),
+    and Banners for the same per-card blur).
 15. **Never animate an `IconImage`'s size**: every resize re-rasterizes the SVG (WhiteSur icons are
     heavy). Render at the largest size and animate `scale` (see the Dock). Repeaters over lists that
     change often use `ScriptModel` with stable keys, or every change rebuilds all delegates.
@@ -90,6 +93,20 @@ greeter/sddm/        SDDM login theme (plain Qt Quick, self-contained: the sddm 
     Wayland that only reaches its own windows — the desktop entry keeps naming the packaged logo —
     so the file it writes (`~/.config/orca/app-icon/custom.png`) is watched and drawn instead.
     The url carries a revision because Qt caches pixmaps by url and would keep the replaced image.
+
+## Liquid glass
+
+Settings → Appearance → Glass: Liquid | Frosted (`appearance.glassStyle`). Liquid swaps GlassRect's
+fill and rims for `LiquidGlass` (shaders/liquidglass.frag: domed bevel, IOR-1.52 refraction with
+R/G/B dispersion, key + back highlights, Fresnel rim, shaded edge; the look of lerp's glass, written
+from scratch since lerp is GPL). Without a backdrop it is an overlay on niri's blur (lighting only:
+niri doesn't hand a client its backdrop). With `backdrop: WallpaperBackdrop` + `screenPos` it refracts
+the wallpaper (cover-cropped like awww); only correct where nothing but the wallpaper is behind:
+the bar, and the Dock when it doesn't auto-hide. Tokens: `Appearance.glass*`.
+Edit the .frag → run `scripts/build-shaders.sh` (QML loads the .qsb).
+Corners follow macOS 26: radius tokens are rounder and **concentric** — a shape inset by `p` inside
+a rounded parent gets `Appearance.concentric(outer, p)` (CC: Xl − 10 = Md; menus: radiusMenuItem +
+menuInset = radiusMenu). Buttons and segmented controls are capsules (`height / 2`).
 
 ## Theme pipeline
 

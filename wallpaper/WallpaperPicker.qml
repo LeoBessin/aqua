@@ -322,7 +322,7 @@ PanelWindow {
                         x: 6; y: 6
                         width: parent.width - 12
                         height: width * 10 / 16
-                        radius: Appearance.radiusMd
+                        radius: Appearance.radiusSm
                         color: Appearance.control
                         scale: cell.isSel ? 1.0 : 0.94
                         Behavior on scale { NumberAnimation { duration: Appearance.durFast; easing.type: Appearance.easing } }
@@ -345,7 +345,7 @@ PanelWindow {
                         anchors.fill: thumb
                         anchors.margins: -3
                         scale: thumb.scale
-                        radius: Appearance.radiusMd + 3
+                        radius: Appearance.radiusSm + 3
                         color: "transparent"
                         border.width: cell.isSel ? 3 : 0
                         border.color: Appearance.accent

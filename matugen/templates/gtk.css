@@ -65,8 +65,9 @@
 @define-color success_color {{colors.green.default.hex}};
 
 /* Nautilus as Finder: a see-through sidebar over niri's blur (the window rule in
- * contrib/niri/aqua.kdl turns the blur on), the file view stays solid. GTK 3
- * ignores these selectors. */
+ * contrib/niri/aqua.kdl turns the blur on), and a translucent file view, like the
+ * shell's Settings window (Appearance.windowGlass: 78% dark / 82% light; this
+ * template doesn't know the mode, so it takes 0.8). GTK 3 ignores these selectors. */
 window.nautilus-window,
 window.nautilus-window.background {
     background-color: transparent;
@@ -80,5 +81,14 @@ window.nautilus-window .sidebar-pane {
     background-color: alpha({{colors.surface_container.default.hex}}, 0.72);
 }
 window.nautilus-window .content-pane {
-    background-color: @view_bg_color;
+    background-color: alpha(@view_bg_color, 0.8);
+}
+/* The pane's tint is the only fill: the views and their headerbar draw none. */
+window.nautilus-window .content-pane headerbar,
+window.nautilus-window .content-pane scrolledwindow,
+window.nautilus-window .content-pane .view,
+window.nautilus-window .content-pane columnview,
+window.nautilus-window .content-pane gridview,
+window.nautilus-window .content-pane listview {
+    background-color: transparent;
 }

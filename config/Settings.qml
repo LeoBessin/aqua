@@ -72,6 +72,10 @@ Singleton {
                 property string schemeType: "scheme-tonal-spot"
                 property real   transparency: 0.70        // glass alpha (0.4 – 0.95)
                 property real   tint: 0.35                // how much surfaces take the scheme's hue
+                property string glassStyle: "liquid"      // liquid (lens shader) | frost (flat fill)
+                property real   glassRefraction: 1.0      // liquid: how strongly edges bend the backdrop (0 – 2)
+                property real   glassDispersion: 0.25     // liquid: colour split at the edge (0 – 0.5)
+                property real   glassBrightness: 0.5      // glass colour: 0 = near-black/off-white base, 1 = grey (dark) / white (light)
                 property real   radiusScale: 1.0
                 property string fontFamily: "SF Pro Display"
                 property bool   applyKitty: true

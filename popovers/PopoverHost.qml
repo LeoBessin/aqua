@@ -124,7 +124,10 @@ PanelWindow {
         opacity: drop > 0.01 ? 1 : 0
         // Bare content's per-card blur regions don't follow a parent that moves,
         // so tell them on every step of the slide.
-        onXChanged: if (root.bare && root.content.blurRegions) root.content.blurRegions.forEach(r => r.changed())
+        // (x for "right", y for the drop-down ones such as the Control Center.)
+        onXChanged: _moveRegions()
+        onYChanged: _moveRegions()
+        function _moveRegions() { if (root.bare && root.content.blurRegions) root.content.blurRegions.forEach(r => r.changed()) }
 
         // Swallow clicks so they do not reach the close-backdrop.
         MouseArea { anchors.fill: parent }

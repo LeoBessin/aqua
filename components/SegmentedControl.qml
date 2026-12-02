@@ -11,7 +11,7 @@ Rectangle {
 
     implicitHeight: 28
     implicitWidth: row.implicitWidth + 4
-    radius: Appearance.radiusSm
+    radius: height / 2                  // macOS 26: capsule
     color: Appearance.control
 
     readonly property int _idx: {
@@ -26,7 +26,7 @@ Rectangle {
         width: target ? target.width : 0
         y: 2
         height: parent.height - 4
-        radius: Appearance.radiusSm - 2
+        radius: height / 2
         color: Appearance.dark ? Qt.rgba(1, 1, 1, 0.18) : "#ffffff"
         Behavior on x { NumberAnimation { duration: Appearance.durMed; easing.type: Appearance.easing } }
         Behavior on width { NumberAnimation { duration: Appearance.durMed; easing.type: Appearance.easing } }

@@ -50,7 +50,10 @@ PanelWindow {
     WlrLayershell.namespace: "aqua-spotlight"
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    BackgroundEffect.blurRegion: Region { item: root.launchpad ? backdrop : card; radius: root.launchpad ? 0 : Appearance.radiusXl }
+    // A Region follows its item's geometry but not its scale: the card's open
+    // animation (0.96 → 1) is replayed into it below, or the blur stays 4% small
+    // (unblurred strips down both sides of the card).
+    BackgroundEffect.blurRegion: Region { id: blurArea; item: root.launchpad ? backdrop : card; radius: root.launchpad ? 0 : Appearance.radiusXl }
 
     function run(i) { if (i >= 0 && i < results.length) LauncherState.activate(results[i]) }
     function move(d) { if (results.length) sel = Math.max(0, Math.min(results.length - 1, sel + d)) }
@@ -86,6 +89,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: Appearance.durFast } }
         Behavior on scale { NumberAnimation { duration: Appearance.durMed; easing.type: Easing.OutBack } }
         Behavior on height { NumberAnimation { duration: Appearance.durMed; easing.type: Appearance.easing } }
+        onScaleChanged: blurArea.changed()
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {

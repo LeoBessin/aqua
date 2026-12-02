@@ -37,7 +37,7 @@ ColumnLayout {
                     readonly property bool en: modelData.enabled !== false
                     implicitHeight: 26
                     implicitWidth: rl.implicitWidth + 28
-                    radius: Appearance.radiusXs
+                    radius: Appearance.radiusMenuItem
                     color: en && ma.containsMouse ? Appearance.accent : "transparent"
                     readonly property color tc: !en ? Appearance.fg3
                                               : ma.containsMouse ? Appearance.onAccent

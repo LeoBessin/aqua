@@ -13,7 +13,11 @@ FloatingWindow {
     visible: ShellState.settingsOpen
     implicitWidth: 980
     implicitHeight: 660
-    color: Appearance.window
+    // Translucent: the window itself is clear, the sidebar and this content pane
+    // each paint their own glass (stacked, the sidebar would turn opaque).
+    // niri blurs behind the window (contrib/niri/aqua.kdl).
+    color: "transparent"
+    surfaceFormat.opaque: false
     onVisibleChanged: if (!visible) ShellState.settingsOpen = false
 
     readonly property var pages: [
@@ -47,12 +51,20 @@ FloatingWindow {
         return !q || p.name.toLowerCase().indexOf(q) >= 0 || p.keys.indexOf(q) >= 0
     }
 
+    Rectangle {
+        x: sidebarPane.width
+        width: win.width - x
+        height: win.height
+        color: Appearance.windowGlass
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
         // ── Sidebar ───────────────────────────────────────────────────────
         Rectangle {
+            id: sidebarPane
             Layout.fillHeight: true
             Layout.preferredWidth: 236
             color: Appearance.sidebar

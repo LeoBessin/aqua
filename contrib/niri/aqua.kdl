@@ -58,6 +58,16 @@ layer-rule {
 }
 
 // System Settings and Lumen are regular Quickshell windows (app-id org.quickshell).
+// Both are translucent (glass sidebar + content pane): blur what's really behind
+// them. They float over other windows, so no xray (which would show the wallpaper).
+window-rule {
+    match app-id="^org\\.quickshell$" title="^(Lumen|System Settings)$"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
 window-rule {
     match app-id="^org\\.quickshell$" title="^Lumen$"
     open-floating true
