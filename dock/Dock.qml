@@ -192,7 +192,7 @@ PanelWindow {
         width: row.width + root.pad * 2
         height: root.barH
         radius: Appearance.radiusXl
-        color: Appearance.glass
+        color: Appearance.glassClear
         // A dock that reserves its space only ever has the wallpaper behind it:
         // refract that. An auto-hiding one floats over windows: lens over the blur.
         backdrop: Settings.dock.autoHide ? null : wall

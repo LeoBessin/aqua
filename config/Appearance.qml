@@ -32,6 +32,42 @@ Singleton {
         var q = Qt.color(c)
         return (0.299 * q.r + 0.587 * q.g + 0.114 * q.b) > 0.6 ? "#1c1c1e" : "#ffffff"
     }
+    // WCAG relative luminance and contrast ratio.
+    function _lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }
+    function luminance(c) { var q = Qt.color(c); return 0.2126 * _lin(q.r) + 0.7152 * _lin(q.g) + 0.0722 * _lin(q.b) }
+    function contrast(a, b) {
+        var x = luminance(a), y = luminance(b)
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+    }
+    // Glass over the compositor's blur can't see what is behind it (niri doesn't hand a
+    // client its backdrop), and thin dark glass over a white web page turns light grey
+    // under white text. This makes `base` at opacity `a` just dense enough for `fg` to keep
+    // `glassContrast` over the worst case (white behind dark glass, black behind light
+    // glass), and shifts its colour so the glass over the friendly case (black / white)
+    // looks the same as before: the same tint, only blocking more of what is behind.
+    function _legibleGlass(base, a) {
+        var b = Qt.color(base)
+        var F = dark ? 0 : 1, W = 1 - F
+        var lift = liquidGlass ? glassLift : 0, sheen = liquidGlass ? glassSheen : 0   // as the shader adds them
+        var maxA = 0.95
+        function at(ap) {
+            var k = a / ap
+            return Qt.rgba(F + (b.r - F) * k, F + (b.g - F) * k, F + (b.b - F) * k, ap)
+        }
+        function reads(ap) {
+            var c = at(ap), al = ap + sheen * (1 - ap)
+            function ch(x) { return Math.min(1, (x * (1 - sheen) + sheen) * al + (1 - al) * W + lift) }
+            return contrast(fg, Qt.rgba(ch(c.r), ch(c.g), ch(c.b), 1)) >= glassContrast
+        }
+        if (a >= maxA || reads(a)) return Qt.rgba(b.r, b.g, b.b, a)
+        if (!reads(maxA)) return at(maxA)
+        var lo = a, hi = maxA
+        for (var i = 0; i < 14; i++) {
+            var m = (lo + hi) / 2
+            if (reads(m)) hi = m; else lo = m
+        }
+        return at(hi)
+    }
 
     // ── Palette ───────────────────────────────────────────────────────────
     readonly property real tint: Settings.appearance.tint
@@ -54,8 +90,12 @@ Singleton {
     // text) or pure white (light). Lowering opacity alone can't lighten dark glass.
     readonly property color _glassBase:  mix(mix(_neutralBase, scheme.surface_container, tint),
                                              dark ? "#8e8e93" : "#ffffff", Settings.appearance.glassBrightness)
-    readonly property color glass:       alpha(_glassBase, glassAlpha)
-    readonly property color glassStrong: alpha(_glassBase, Math.min(0.96, glassAlpha + 0.16))
+    // Panels with text on them: never clearer than `glassContrast` allows (see _legibleGlass).
+    readonly property real  glassContrast: 4.5   // primary label vs. glass over a white (dark) / black (light) page
+    readonly property color glass:       _legibleGlass(_glassBase, glassAlpha)
+    readonly property color glassStrong: _legibleGlass(_glassBase, Math.min(0.96, glassAlpha + 0.16))
+    // Glass with no text on it (the Dock): exactly the slider's opacity.
+    readonly property color glassClear:  alpha(_glassBase, glassAlpha)
     readonly property color barGlass:    alpha(_glassBase,
                                                Math.max(0.0, Math.min(1.0, glassAlpha * Settings.bar.opacity - 0.12)))
     // Liquid glass (components/LiquidGlass.qml, shaders/liquidglass.frag).

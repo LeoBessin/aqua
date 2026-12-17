@@ -104,6 +104,10 @@ niri doesn't hand a client its backdrop). With `backdrop: WallpaperBackdrop` + `
 the wallpaper (cover-cropped like awww); only correct where nothing but the wallpaper is behind:
 the bar, and the Dock when it doesn't auto-hide. Tokens: `Appearance.glass*`.
 Edit the .frag → run `scripts/build-shaders.sh` (QML loads the .qsb).
+**Legibility floor**: the shell can't see what is behind overlay glass, so `Appearance.glass`/`glassStrong`
+(`_legibleGlass`) are made just dense enough for `fg` to keep `glassContrast` (4.5:1) over the worst case
+(white page behind dark glass, black behind light glass). It keeps the tint the glass adds the same, so over the
+friendly backdrop it looks unchanged. Glass with no text on it uses `glassClear` (the slider's opacity as set).
 Corners follow macOS 26: radius tokens are rounder and **concentric** — a shape inset by `p` inside
 a rounded parent gets `Appearance.concentric(outer, p)` (CC: Xl − 10 = Md; menus: radiusMenuItem +
 menuInset = radiusMenu). Buttons and segmented controls are capsules (`height / 2`).

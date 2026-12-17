@@ -114,7 +114,7 @@ Page {
         }
         SliderRow {
             label: "Glass opacity"
-            sublabel: "How much of what's behind panels shows through"
+            sublabel: "How much of what's behind panels shows through. Over bright content panels stay dense enough for text to read"
             from: 0.4; to: 0.95; decimals: 2
             value: Settings.appearance.transparency
             onMoved: (v) => Settings.appearance.transparency = v
